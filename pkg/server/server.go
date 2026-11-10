@@ -10,16 +10,17 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-var transport = mcp.NewStreamableHTTPHandler(
-	func(*http.Request) *mcp.Server {
-		return makeServer()
-	},
-	&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true},
-)
-
 // Handler enforces the private MCP connection key on every request.
 // A missing server key always fails closed, including during deployments.
 func Handler() http.Handler {
+	return handlerWithClient(newBoatClient(boatBaseURL, strings.TrimSpace(os.Getenv("BOAT_API_KEY")), defaultHTTPClient()))
+}
+
+func handlerWithClient(boat *boatClient) http.Handler {
+	transport := mcp.NewStreamableHTTPHandler(
+		func(*http.Request) *mcp.Server { return makeServer(boat) },
+		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true},
+	)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Referrer-Policy", "no-referrer")
@@ -27,7 +28,7 @@ func Handler() http.Handler {
 		w.Header().Set("X-Robots-Tag", "noindex")
 
 		secret := strings.TrimSpace(os.Getenv("MCP_API_KEY"))
-		if secret == "" {
+		if secret == "" || strings.TrimSpace(boat.key) == "" {
 			http.Error(w, "MCP endpoint not configured", http.StatusServiceUnavailable)
 			return
 		}

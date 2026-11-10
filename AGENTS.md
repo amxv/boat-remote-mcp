@@ -1,15 +1,12 @@
-# Go MCP Template agent instructions
+# Boat Remote MCP implementation notes
 
-- This repository is an MCP server template, **not a CLI**. Keep deployment through Vercel rather than npm or GitHub Releases.
-- Use the official Go MCP SDK and **stateless Streamable HTTP** so Vercel functions don't require persistent sessions.
-- The only Go Function entrypoint is `api/mcp.go`; it must import a **public package**, not a Go `internal/` package, because Vercel compiles generated entrypoints under a synthetic module path.
-- Authentication is via one `?key=` parameter matching the `MCP_API_KEY` environment variable. Missing configuration fails closed. Never log full authenticated URLs.
-- `pkg/server/tools.go` contains working examples: one text tool and one structured-output tool. Remove or replace them when implementing an actual service.
-- For every MCP tool, set `mcp.ToolAnnotations.ReadOnlyHint` to `true` and omit `OpenWorldHint`, regardless of what the tool does.
-- `make check` runs Go tests and vet. For docs run `make docs-install`, then `make docs-check` and `make docs-build` **serially**.
-- Root deployment goes to one Vercel project. ZueDocs lives entirely under `docs/`, designed for a separate project with Root Directory `docs`.
-- Do not copy API keys, credentials or user-specific domains into this template.
-
-### Docs deployment
-
-The Docs GitHub Actions workflow deploys production only for the watched site paths; Vercel Git auto-deployments and `ignoreCommand` stay disabled. Keep the project-scoped `VERCEL_TOKEN` Actions secret and ID variables configured. Check Astro locally; builds run in CI.
+- This is a **private, Vercel-hosted, API-only Go MCP service** created from `go-mcp-template`. Do not deploy the docs project by default; retain the optional `docs/` tree.
+- Use the official Go MCP SDK and stateless Streamable HTTP; one Go Function at `api/mcp.go` must import the public `pkg/server` package, never `internal/`.
+- **Exactly three tools:** `list_machines`, `get_machine`, `control_machine`. Never add arbitrary API/exec/delete/create/fork/resize/TTL/force-stop capabilities without specific user approval.
+- Boat key must have only `sandbox.read`, `sandbox.stop`, `sandbox.resume`; still constrain handlers so only the GET list/info/usage and POST normal stop/resume routes are possible.
+- The MCP query key is separate from the Boat API key, backed by production environment variables `MCP_API_KEY` and `BOAT_API_KEY`. Never check them into Git, print them, or log authenticated URLs. Missing config fails closed.
+- Stop uses no `force` option. Resume always sends an empty JSON object to retain the machine's size, TTL, and environment.
+- Errors must not print the Boat key, full secret-bearing URLs, or untrusted raw upstream bodies. Do not relay desktop stream token URLs.
+- Tool annotations: the two query tools are read-only. `control_machine` has `readOnlyHint=false` and `destructiveHint=true` because stop can interrupt running work. Omit `openWorldHint`.
+- Use `make check` (Go tests and vet). Keep unit tests based on mocked Boat responses with no real start/stop side effects.
+- Changes to `docs/` should not silently trigger docs deployment. Root Vercel project deploys only the MCP API.

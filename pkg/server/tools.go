@@ -32,7 +32,7 @@ func makeServer(boat *boatClient) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "control_machine",
 		Description: "Stop or resume ONE existing Boat VM. Stop saves filesystem, resume preserves existing machine size and auto-stop configuration. No force-stop, resize, create, fork, delete, TTL or environment options. Choose action 'stop' or 'resume' only; then call get_machine to confirm completion.",
-		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: false, DestructiveHint: boolPtr(true)},
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input controlInput) (*mcp.CallToolResult, controlOutput, error) {
 		if err := validateMachineID(input.MachineID); err != nil {
 			return nil, controlOutput{}, err
@@ -45,5 +45,3 @@ func makeServer(boat *boatClient) *mcp.Server {
 	})
 	return s
 }
-
-func boolPtr(v bool) *bool { return &v }

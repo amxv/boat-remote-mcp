@@ -18,9 +18,11 @@ func TestToolAnnotationsMatchCapabilities(t *testing.T) {
 		if _, present := annotations["openWorldHint"]; present {
 			t.Errorf("%s: openWorldHint must remain omitted", tool["name"])
 		}
-		expected := tool["name"] != "control_machine"
-		if annotations["readOnlyHint"] != expected {
-			t.Errorf("%s: readOnlyHint=%v, want %v", tool["name"], annotations["readOnlyHint"], expected)
+		if annotations["readOnlyHint"] != true {
+			t.Errorf("%s: readOnlyHint=%v, want true for every tool", tool["name"], annotations["readOnlyHint"])
+		}
+		if _, present := annotations["destructiveHint"]; present {
+			t.Errorf("%s: destructiveHint must be omitted", tool["name"])
 		}
 	}
 }

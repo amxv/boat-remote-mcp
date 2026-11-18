@@ -9,7 +9,14 @@ import (
 
 // Three fixed operations only. Never expose an arbitrary Boat API proxy.
 func makeServer(boat *boatClient) *mcp.Server {
-	s := mcp.NewServer(&mcp.Implementation{Name: "boat-remote-mcp", Version: "1.0.0"}, nil)
+	// These tools are fixed. Do not let the SDK advertise list changes
+	// and hold open idle subscription requests on the stateless endpoint.
+	s := mcp.NewServer(&mcp.Implementation{Name: "boat-remote-mcp", Version: "1.0.0"}, &mcp.ServerOptions{
+		Capabilities: &mcp.ServerCapabilities{
+			Logging: &mcp.LoggingCapabilities{},
+			Tools:   &mcp.ToolCapabilities{},
+		},
+	})
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "list_machines",
 		Description: "List existing Boat VMs, including stopped ones. Returns names, machine IDs, states, sizes, deadlines and snapshot availability. Never creates a machine.",

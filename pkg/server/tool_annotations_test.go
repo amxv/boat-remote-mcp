@@ -15,14 +15,14 @@ func TestToolAnnotationsMatchCapabilities(t *testing.T) {
 	for _, v := range tools {
 		tool := v.(map[string]any)
 		annotations := tool["annotations"].(map[string]any)
-		if _, present := annotations["openWorldHint"]; present {
-			t.Errorf("%s: openWorldHint must remain omitted", tool["name"])
-		}
 		if annotations["readOnlyHint"] != true {
 			t.Errorf("%s: readOnlyHint=%v, want true for every tool", tool["name"], annotations["readOnlyHint"])
 		}
-		if _, present := annotations["destructiveHint"]; present {
-			t.Errorf("%s: destructiveHint must be omitted", tool["name"])
+		if annotations["openWorldHint"] != false {
+			t.Errorf("%s: openWorldHint=%v, want false", tool["name"], annotations["openWorldHint"])
+		}
+		if annotations["destructiveHint"] != false {
+			t.Errorf("%s: destructiveHint=%v, want false", tool["name"], annotations["destructiveHint"])
 		}
 	}
 }

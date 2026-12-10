@@ -11,11 +11,11 @@ import (
 )
 
 func TestMCPStaticToolsDoNotOpenIdleSubscription(t *testing.T) {
-	t.Setenv("MCP_API_KEY", "test-only-key")
+	testIssuer(t)
 	t.Setenv("BOAT_API_KEY", "test-boat-key")
 	handler := Handler()
 	post := func(ctx context.Context, version, body string) *httptest.ResponseRecorder {
-		req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/mcp?key=test-only-key", strings.NewReader(body))
+		req := authorized(httptest.NewRequestWithContext(ctx, http.MethodPost, "/mcp", strings.NewReader(body)))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Accept", "application/json, text/event-stream")
 		req.Header.Set("Mcp-Protocol-Version", version)

@@ -12,7 +12,7 @@ import (
 
 func rpc(t *testing.T, handler http.Handler, body string) map[string]any {
 	t.Helper()
-	req := httptest.NewRequest(http.MethodPost, "/mcp?key=private-mcp-key", strings.NewReader(body))
+	req := authorized(httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader(body)))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/event-stream")
 	req.Header.Set("Mcp-Protocol-Version", "2025-11-25")
@@ -41,28 +41,26 @@ func toolCall(t *testing.T, handler http.Handler, name, args string) map[string]
 
 func fakeBoat(t *testing.T, serve http.HandlerFunc) (http.Handler, *httptest.Server) {
 	t.Helper()
-	t.Setenv("MCP_API_KEY", "private-mcp-key")
+	testIssuer(t)
 	upstream := httptest.NewServer(serve)
 	boat := newBoatClient(upstream.URL+"/api/v1", "boat-secret-for-tests", upstream.Client())
 	return handlerWithClient(boat), upstream
 }
 
 func TestHandlerFailsClosed(t *testing.T) {
-	t.Setenv("MCP_API_KEY", "")
+	t.Setenv("KEYMASTER_ISSUER", "")
+	t.Setenv("MCP_RESOURCE_URL", testResource)
+	t.Setenv("KEYMASTER_OWNER_SUBJECT", "owner")
 	t.Setenv("BOAT_API_KEY", "anything")
-	for _, key := range []string{"", "private-mcp-key"} {
-		req := httptest.NewRequest(http.MethodPost, "/mcp?key="+key, nil)
-		w := httptest.NewRecorder()
-		Handler().ServeHTTP(w, req)
-		if w.Code != http.StatusServiceUnavailable {
-			t.Errorf("missing MCP key: %d", w.Code)
-		}
-	}
-	t.Setenv("MCP_API_KEY", "private-mcp-key")
-	t.Setenv("BOAT_API_KEY", "")
-	req := httptest.NewRequest(http.MethodPost, "/mcp?key=private-mcp-key", nil)
 	w := httptest.NewRecorder()
-	Handler().ServeHTTP(w, req)
+	Handler().ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/mcp", nil))
+	if w.Code != http.StatusServiceUnavailable {
+		t.Errorf("missing keymaster configuration: %d", w.Code)
+	}
+	testIssuer(t)
+	t.Setenv("BOAT_API_KEY", "")
+	w = httptest.NewRecorder()
+	Handler().ServeHTTP(w, authorized(httptest.NewRequest(http.MethodPost, "/mcp", nil)))
 	if w.Code != http.StatusServiceUnavailable {
 		t.Errorf("missing Boat key: %d", w.Code)
 	}
@@ -71,15 +69,25 @@ func TestHandlerFailsClosed(t *testing.T) {
 func TestMCPAuthentication(t *testing.T) {
 	handler, upstream := fakeBoat(t, func(w http.ResponseWriter, r *http.Request) { t.Fatal("Unauthorized request reached Boat") })
 	defer upstream.Close()
-	for _, endpoint := range []string{"/mcp", "/mcp?key=no", "/mcp?key=private-mcp-key&key=x", "/mcp?key="} {
+	for endpoint, token := range map[string]string{"/mcp": "", "/mcp?key=private-mcp-key": "", "/mcp?x=1": "wrong", "/mcp?y=1": currentIssuer.Token(map[string]any{"aud": "https://other.example.com/mcp"})} {
 		req := httptest.NewRequest(http.MethodPost, endpoint, nil)
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
-		if w.Code != http.StatusUnauthorized {
-			t.Errorf("%s: got %d, want 401", endpoint, w.Code)
+		if w.Code != http.StatusUnauthorized || !strings.Contains(w.Header().Get("WWW-Authenticate"), `resource_metadata="https://mcp.example.com/.well-known/oauth-protected-resource/mcp"`) {
+			t.Errorf("%s: got %d %v, want a 401 challenge", endpoint, w.Code, w.Header())
 		}
 		if w.Header().Get("Cache-Control") != "no-store" {
 			t.Error("missing no-store")
+		}
+	}
+	for _, path := range []string{"/.well-known/oauth-protected-resource/mcp", "/api/mcp?keymaster=metadata"} {
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"resource":"https://mcp.example.com/mcp"`) {
+			t.Errorf("metadata %s: %d %s", path, w.Code, w.Body.String())
 		}
 	}
 }

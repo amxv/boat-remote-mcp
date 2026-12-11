@@ -3,6 +3,7 @@ import zuedocs from "zuedocs/astro";
 
 export default defineConfig({
   output: "static",
+  site: "https://boat-remote.ashray.xyz",
   integrations: [zuedocs()],
   vite: {
     build: {

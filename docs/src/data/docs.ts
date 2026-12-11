@@ -4,8 +4,9 @@ export const siteConfig = {
   description:
     "A self-hosted Go MCP server for inspecting, stopping and resuming Boat machines with Keymaster OAuth.",
   repoUrl: "https://github.com/amxv/boat-remote-mcp",
-  accentColor: "#0369a1",
-  accentColorDark: "#38bdf8",
+  faviconHref: "/favicon.svg",
+  accentColor: "#036985",
+  accentColorDark: "#72cce9",
   footerSections: [
     {
       title: "Boat Remote MCP",

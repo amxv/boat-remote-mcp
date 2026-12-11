@@ -1,73 +1,130 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "zuedocs/layouts/BaseLayout.astro";
 import { primaryNav, siteConfig } from "../data/docs";
 
-const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
-const capabilities = [
-  { title: "Inspect your machines", body: "List existing machines, inspect health and snapshots, and view lifetime compute usage." },
-  { title: "Narrow lifecycle control", body: "Stop or resume existing machines without exposing arbitrary API calls or shell access." },
-  { title: "Serverless", body: "Stateless Streamable HTTP runs as a single Go Function on Vercel." },
-  { title: "Your own authentication", body: "Keymaster OAuth and a scoped Boat API key keep access under your control." }
+const tools = [
+  { number: "01", name: "list_machines", title: "See what's running.", description: "Discover existing machines, their state, auto-stop deadlines and snapshot availability." },
+  { number: "02", name: "get_machine", title: "Know what it's costing.", description: "Inspect hardware, health, lifetime compute usage and estimated cost." },
+  { number: "03", name: "control_machine", title: "Stop or resume.", description: "Request a normal lifecycle change without changing the machine's size or configuration." },
+];
+const guides = [
+  { href: "/docs/quickstart", title: "Quickstart", description: "Connect your assistant." },
+  { href: "/docs/deployment", title: "Deployment", description: "Run your own instance." },
+  { href: "/docs/architecture", title: "Architecture", description: "Understand the security boundary." },
 ];
 ---
 
-<BaseLayout title={`${siteConfig.name} | ${siteConfig.strapline}`} description={siteConfig.description} siteConfig={siteConfig} primaryNav={primaryNav}>
-  <section class="hero shell">
-    <div class="hero__copy">
-      <p class="section-label">Go · MCP · Vercel</p>
-      <h1>Manage Boat machines from your AI assistant.</h1>
-      <p class="hero__lede">
-        Inspect running and stopped machines, check compute usage, and request lifecycle changes through a small, self-hosted MCP server.
-      </p>
-      <p class="hero__annotation">Bring your own Boat API key and Keymaster issuer. No local Boat CLI required.</p>
-      <div class="hero__actions">
-        <a class="button button--solid" href="/docs/quickstart">Quickstart</a>
-        <a class="button button--ghost" href="/docs/architecture">Architecture</a>
+<BaseLayout title="Boat Remote MCP — Your machines, within reach." description={siteConfig.description} siteConfig={siteConfig} primaryNav={primaryNav}>
+  <div class="landing shell">
+    <section class="intro">
+      <div class="intro-copy">
+        <div class="eyebrow"><span class="signal-dot"></span> OPEN SOURCE <span class="eyebrow-slash">/</span> APACHE-2.0</div>
+        <h1>Your machines,<br/>within reach<span class="period">.</span></h1>
+        <p class="lede">Give your AI assistant a small, secure interface to your Boat cloud machines. Inspect, stop and resume — on your terms.</p>
+        <div class="actions">
+          <a class="cta primary" href="/docs/quickstart">Get started <span aria-hidden="true">↗</span></a>
+          <a class="cta secondary" href={siteConfig.repoUrl}>View source <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="fine-print">Self-hosted · Go · Streamable HTTP · Keymaster OAuth</p>
       </div>
-    </div>
-    <aside class="hero__panel">
-      <p class="hero__panel-label">Three MCP tools</p>
-      <ul class="hero__signal-list">
-        <li><strong>list_machines</strong> — discover existing machines.</li>
-        <li><strong>get_machine</strong> — inspect details and compute usage.</li>
-        <li><strong>control_machine</strong> — request stop or resume.</li>
-      </ul>
-      <div class="hero__terminal">
-        <span>api/mcp.go</span>
-        <span>pkg/server/tools.go</span>
-        <span>make check</span>
+      <div class="console" aria-label="Illustrative example of inspecting Boat machines">
+        <div class="console-top"><span><span class="tiny-dot"></span> boat-remote-mcp</span><span class="demo-label">EXAMPLE</span></div>
+        <div class="console-body">
+          <div class="prompt"><span>›</span> list_machines <span class="dim">()</span></div>
+          <div class="machine"><span class="machine-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01M12 7.5h4M12 16.5h4" stroke-linecap="round"/></svg></span><div><strong>dev-machine</strong><small>4 vCPU · 8 GB</small></div><span class="state running"><i></i> running</span></div>
+          <div class="machine"><span class="machine-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01M12 7.5h4M12 16.5h4" stroke-linecap="round"/></svg></span><div><strong>build-machine</strong><small>8 vCPU · 16 GB</small></div><span class="state stopped"><i></i> stopped</span></div>
+          <div class="prompt next"><span>›</span> get_machine <span class="dim">(…)</span></div>
+          <div class="result"><span>snapshot</span><strong>available</strong><span>lifetime usage</span><strong>12.4 h</strong></div>
+        </div>
+        <div class="console-bottom"><span><span class="tiny-dot"></span> OAuth authenticated</span><span>3 tools available</span></div>
       </div>
-    </aside>
-  </section>
-  <section class="shell section-grid">
-    <div class="section-heading">
-      <p class="section-label">Capabilities</p>
-      <h2>Small tool surface. Your own deployment.</h2>
-      <p>The integration is limited to existing machines and uses a separately configured OAuth issuer.</p>
-    </div>
-    <div class="proof-grid">
-      {capabilities.map((item) => (
-        <article class="proof-card"><h3>{item.title}</h3><p>{item.body}</p></article>
-      ))}
-    </div>
-  </section>
-  <section class="shell docs-teaser">
-    <div class="section-heading">
-      <p class="section-label">Guides</p>
-      <h2>From setup to your first tool call.</h2>
-    </div>
-    <div class="docs-teaser__grid">
-      {docs.map((entry) => (
-        <a class="docs-teaser__card" href={`/docs/${entry.id}`}>
-          <span>{entry.data.category}</span>
-          <h3>{entry.data.title}</h3>
-          <p>{entry.data.summary ?? entry.data.description}</p>
-        </a>
-      ))}
-    </div>
-  </section>
-  <section class="shell closing-note">
-    <p>Lifecycle operations change machine state. Stop interrupts workloads; resume can incur charges.</p>
-  </section>
+    </section>
+    <section class="tools" aria-labelledby="tools-heading">
+      <div class="section-kicker">THE INTERFACE <span>01 — 03</span></div>
+      <h2 id="tools-heading">Three tools. Nothing extra.</h2>
+      <div class="tool-grid">
+        {tools.map(tool => <article class="tool"><div class="tool-top"><span>{tool.number}</span><code>{tool.name}</code></div><h3>{tool.title}</h3><p>{tool.description}</p></article>)}
+      </div>
+    </section>
+    <section class="boundary" aria-labelledby="boundary-heading">
+      <div><div class="section-kicker">YOUR INFRASTRUCTURE</div><h2 id="boundary-heading">Your keys.<br/>Your control.</h2><p>Deploy your own MCP server. Authenticate through Keymaster, and keep the scoped Boat key server-side. No shell access, arbitrary API proxy or machine creation.</p><a class="inline-link" href="/docs/architecture">Explore the architecture <span aria-hidden="true">↗</span></a></div>
+      <div class="route" aria-label="Assistant connects over OAuth to your MCP server, which connects to Boat with a scoped API key">
+        <div class="route-node"><span class="route-icon">01</span><div><strong>AI assistant</strong><small>OAuth access token</small></div></div><div class="route-line"></div>
+        <div class="route-node route-focus"><span class="route-icon">02</span><div><strong>Your MCP server</strong><small>Keymaster verification</small></div></div><div class="route-line"></div>
+        <div class="route-node"><span class="route-icon">03</span><div><strong>Boat API</strong><small>Scoped API key</small></div></div>
+      </div>
+    </section>
+    <section class="guides" aria-labelledby="guides-heading"><div class="section-kicker">DOCUMENTATION</div><h2 id="guides-heading">Ready to launch?</h2><div class="guide-grid">{guides.map(guide => <a href={guide.href} class="guide"><div><h3>{guide.title}</h3><p>{guide.description}</p></div><span aria-hidden="true">↗</span></a>)}</div></section>
+    <p class="disclaimer">Lifecycle operations change machine state. Stopping interrupts workloads; resuming can incur compute charges.</p>
+  </div>
 </BaseLayout>
+
+<style>
+  .landing { --ocean: var(--signal); max-width: 1080px; }
+  .intro { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: clamp(2rem, 6vw, 5.5rem); padding: 7.5rem 0 6.5rem; }
+  .eyebrow, .section-kicker { font: 600 .73rem/1.4 var(--font-mono); letter-spacing: .1em; color: var(--muted); }
+  .eyebrow { display: flex; gap: .65rem; align-items: center; margin-bottom: 1.7rem; }
+  .signal-dot, .tiny-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ocean); }
+  .eyebrow-slash { color: var(--line); }
+  h1 { font-size: clamp(3rem, 5.8vw, 5.4rem); line-height: .99; font-weight: 600; letter-spacing: -.065em; }
+  .period { color: var(--ocean); }
+  .lede { font-size: clamp(1.08rem, 1.5vw, 1.33rem); color: var(--muted); line-height: 1.65; max-width: 35ch; margin-top: 1.65rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .cta { display: inline-flex; align-items: center; gap: 1.5rem; padding: .8rem 1.15rem; border: 1px solid var(--line); border-radius: 7px; font-weight: 600; transition: transform .18s ease, background .18s ease; }
+  .cta:hover { text-decoration: none; transform: translateY(-2px); }
+  .primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .secondary:hover, .guide:hover { background: var(--surface-hover); }
+  .fine-print { margin-top: 1.15rem; font-size: .78rem; color: var(--muted); }
+  .console { border: 1px solid #243441; border-radius: 12px; background: #111d26; color: #e2e9ee; box-shadow: 0 22px 60px #0b1d3421; overflow: hidden; font-size: .86rem; }
+  .console-top, .console-bottom { padding: .9rem 1.2rem; display: flex; align-items: center; justify-content: space-between; color: #9cb0bf; font: .72rem var(--font-mono); gap: .5rem; }
+  .console-top { border-bottom: 1px solid #2b3a46; }
+  .console-bottom { border-top: 1px solid #2b3a46; font-size: .67rem; }
+  .console .tiny-dot { width: 6px; height: 6px; background: #5ce0b0; margin-right: .3rem; }
+  .demo-label { letter-spacing: .1em; color: #8fa6b5; }
+  .console-body { padding: 1.45rem 1.2rem; }
+  .prompt { color: #dce6ed; font: .85rem var(--font-mono); margin-bottom: 1rem; }
+  .prompt > span:first-child { color: #68c4e8; font-weight: 700; padding-right: .4rem; }
+  .dim { color: #8da0af; }
+  .machine { display: grid; grid-template-columns: 2.2rem minmax(0,1fr) auto; align-items: center; gap: .7rem; padding: .9rem 0; border-top: 1px solid #2b3a46; }
+  .machine-icon { width: 2.2rem; height: 2.2rem; padding: .4rem; border-radius: 6px; background: #20303c; color: #adc3d3; }
+  .machine-icon svg { width: 100%; height: 100%; }
+  .machine strong, .machine small { display: block; }
+  .machine strong { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .machine small { font-size: .74rem; color: #9eb1bf; }
+  .state { display: flex; align-items: center; gap: .4rem; font: .72rem var(--font-mono); color: #a8b6c0; }
+  .state i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .running { color: #65d8aa; }
+  .next { border-top: 1px solid #2b3a46; padding-top: 1.2rem; margin-top: .4rem; }
+  .result { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; font: .75rem/1.6 var(--font-mono); color: #9eb1bf; }
+  .result strong { color: #dce6ed; font-weight: 400; text-align: right; }
+  .tools, .boundary, .guides { border-top: 1px solid var(--line); padding: 3.7rem 0; }
+  .section-kicker { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+  h2 { font-size: clamp(2rem, 3.8vw, 3rem); letter-spacing: -.045em; font-weight: 500; }
+  .tool-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.1rem; margin-top: 2rem; }
+  .tool { border: 1px solid var(--line); border-radius: 9px; padding: 1.6rem; min-height: 185px; }
+  .tool-top { display: flex; gap: .6rem; align-items: center; color: var(--muted); font: .75rem var(--font-mono); margin-bottom: 2rem; }
+  .tool-top code { color: var(--ocean); font: inherit; overflow-wrap: anywhere; }
+  h3 { font-size: 1.3rem; letter-spacing: -.025em; }
+  .tool p, .boundary p, .guide p { color: var(--muted); margin-top: .65rem; line-height: 1.65; }
+  .boundary { display: grid; grid-template-columns: 1fr .8fr; gap: 4rem; align-items: center; }
+  .boundary p { max-width: 46ch; margin-top: 1.1rem; }
+  .inline-link { display: inline-block; margin-top: 1.2rem; color: var(--ocean); font-weight: 600; }
+  .route { max-width: 340px; width: 100%; justify-self: center; }
+  .route-node { display: flex; gap: .8rem; align-items: center; padding: 1rem 1.15rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .route-focus { border-color: var(--ocean); background: color-mix(in srgb,var(--ocean) 5%,var(--bg)); }
+  .route-icon { font: .7rem var(--font-mono); color: var(--ocean); border: 1px solid var(--line); border-radius: 5px; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; }
+  .route-node strong, .route-node small { display: block; }
+  .route-node strong { font-weight: 500; }
+  .route-node small { color: var(--muted); font-size: .78rem; }
+  .route-line { height: 1.2rem; width: 1px; background: var(--line); margin-left: 2.2rem; }
+  .guide-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin-top: 1.8rem; }
+  .guide { display: flex; align-items: flex-start; justify-content: space-between; gap: .7rem; border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem; }
+  .guide:hover { text-decoration: none; }
+  .guide h3 { font-size: 1.1rem; }
+  .guide p { font-size: .88rem; margin-top: .4rem; }
+  .guide > span { color: var(--ocean); }
+  .disclaimer { color: var(--muted); font-size: .8rem; padding: 0 0 2.5rem; }
+  @media (max-width: 840px) { .intro { grid-template-columns: 1fr; gap: 2.5rem; padding: 4rem 0; } .console { max-width: 550px; } .tool-grid, .guide-grid { grid-template-columns: 1fr; } .tool { min-height: 0; } .tool-top { margin-bottom: 1rem; } .boundary { grid-template-columns: 1fr; gap: 2rem; } .route { justify-self: start; } }
+  @media (max-width: 420px) { .landing { width: calc(100% - 2rem); } .intro { padding: 3rem 0; } .console-body { padding: 1rem .8rem; } .console-top, .console-bottom { padding: .7rem .8rem; } .console-bottom { flex-wrap: wrap; } .machine { gap: .45rem; } }
+  @media (prefers-reduced-motion: reduce) { .cta { transition: none; } .cta:hover { transform: none; } }
+</style>

@@ -5,10 +5,10 @@ import { primaryNav, siteConfig } from "../data/docs";
 
 const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
 const capabilities = [
-  { title: "Real MCP from day one", body: "Two working sample tools demonstrate unstructured text and typed JSON output." },
-  { title: "Native Go", body: "Official MCP Go SDK with tiny handlers and straightforward Go tests." },
+  { title: "Inspect your machines", body: "List existing machines, inspect health and snapshots, and view lifetime compute usage." },
+  { title: "Narrow lifecycle control", body: "Stop or resume existing machines without exposing arbitrary API calls or shell access." },
   { title: "Serverless", body: "Stateless Streamable HTTP runs as a single Go Function on Vercel." },
-  { title: "Docs included", body: "A fully isolated Astro + ZueDocs site can deploy from the same GitHub repository." }
+  { title: "Your own authentication", body: "Keymaster OAuth and a scoped Boat API key keep access under your control." }
 ];
 ---
 
@@ -16,23 +16,22 @@ const capabilities = [
   <section class="hero shell">
     <div class="hero__copy">
       <p class="section-label">Go · MCP · Vercel</p>
-      <h1>Start with a server that already speaks MCP.</h1>
+      <h1>Manage Boat machines from your AI assistant.</h1>
       <p class="hero__lede">
-        Build your next MCP service in Go without reimplementing HTTP transport,
-        JSON-RPC wiring, authentication or deployments. Replace the sample tools and ship.
+        Inspect running and stopped machines, check compute usage, and request lifecycle changes through a small, self-hosted MCP server.
       </p>
-      <p class="hero__annotation">No CLI, npm distribution, release tags, or persistent session store required.</p>
+      <p class="hero__annotation">Bring your own Boat API key and Keymaster issuer. No local Boat CLI required.</p>
       <div class="hero__actions">
         <a class="button button--solid" href="/docs/quickstart">Quickstart</a>
         <a class="button button--ghost" href="/docs/architecture">Architecture</a>
       </div>
     </div>
     <aside class="hero__panel">
-      <p class="hero__panel-label">Included MCP examples</p>
+      <p class="hero__panel-label">Three MCP tools</p>
       <ul class="hero__signal-list">
-        <li><strong>echo_text</strong> — validated text input and text output.</li>
-        <li><strong>add_numbers</strong> — validated numeric input and structured JSON output.</li>
-        <li><strong>OAuth</strong> — keymaster sign-in with fail-closed defaults.</li>
+        <li><strong>list_machines</strong> — discover existing machines.</li>
+        <li><strong>get_machine</strong> — inspect details and compute usage.</li>
+        <li><strong>control_machine</strong> — request stop or resume.</li>
       </ul>
       <div class="hero__terminal">
         <span>api/mcp.go</span>
@@ -43,9 +42,9 @@ const capabilities = [
   </section>
   <section class="shell section-grid">
     <div class="section-heading">
-      <p class="section-label">Included infrastructure</p>
-      <h2>Spend your time on the tool behavior.</h2>
-      <p>Transport, deployment, tests, and docs are included. The samples are tiny enough to understand and replace.</p>
+      <p class="section-label">Capabilities</p>
+      <h2>Small tool surface. Your own deployment.</h2>
+      <p>The integration is limited to existing machines and uses a separately configured OAuth issuer.</p>
     </div>
     <div class="proof-grid">
       {capabilities.map((item) => (
@@ -56,7 +55,7 @@ const capabilities = [
   <section class="shell docs-teaser">
     <div class="section-heading">
       <p class="section-label">Guides</p>
-      <h2>From template to deployed MCP.</h2>
+      <h2>From setup to your first tool call.</h2>
     </div>
     <div class="docs-teaser__grid">
       {docs.map((entry) => (
@@ -69,6 +68,6 @@ const capabilities = [
     </div>
   </section>
   <section class="shell closing-note">
-    <p>A reusable foundation, not a framework. Keep the deployment simple and replace only what your tools need.</p>
+    <p>Lifecycle operations change machine state. Stop interrupts workloads; resume can incur charges.</p>
   </section>
 </BaseLayout>

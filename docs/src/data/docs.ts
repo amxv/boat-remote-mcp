@@ -1,25 +1,25 @@
 export const siteConfig = {
-  name: "Go MCP Template",
-  strapline: "A small Go MCP server for Vercel",
+  name: "Boat Remote MCP",
+  strapline: "Control existing Boat machines from your assistant",
   description:
-    "A reusable Go MCP server template with stateless Streamable HTTP, keymaster OAuth, sample tools, Vercel deployment and ZueDocs.",
-  repoUrl: "https://github.com/amxv/go-mcp-template",
+    "A self-hosted Go MCP server for inspecting, stopping and resuming Boat machines with Keymaster OAuth.",
+  repoUrl: "https://github.com/amxv/boat-remote-mcp",
   accentColor: "#0369a1",
   accentColorDark: "#38bdf8",
   footerSections: [
     {
-      title: "Go MCP Template",
-      text: "A provider-agnostic Go MCP server with a tiny tool surface and dependable Vercel hosting."
+      title: "Boat Remote MCP",
+      text: "A narrowly scoped MCP integration for existing Boat cloud machines."
     },
     {
-      title: "What is included",
-      text: "Two runnable sample tools, stateless MCP HTTP, simple authentication, automated Go checks, and bundled ZueDocs."
+      title: "Authentication",
+      text: "Run your own Keymaster issuer and use a scoped Boat API key."
     },
     {
       title: "Repository",
       linkPrefix: "Source: ",
-      linkHref: "https://github.com/amxv/go-mcp-template",
-      linkLabel: "github.com/amxv/go-mcp-template"
+      linkHref: "https://github.com/amxv/boat-remote-mcp",
+      linkLabel: "github.com/amxv/boat-remote-mcp"
     }
   ]
 } as const;

@@ -1,63 +1,77 @@
 # Boat Remote MCP
 
-Private, narrowly scoped Streamable HTTP MCP server for listing and controlling **existing** Boat machines from ChatGPT. Deployed as a single Go Vercel Function.
+A self-hosted Model Context Protocol (MCP) server for inspecting and controlling existing [Boat](https://boat.dev) cloud machines from an AI assistant. Written in Go, with stateless Streamable HTTP and OAuth authentication via [Keymaster](https://github.com/amxv/keymaster).
 
-## Three tools
+Run your own deployment with your own Boat API key and Keymaster issuer. No local Boat CLI, session database, or hosted service operated by this project is required.
+
+## Tools
 
 | Tool | Arguments | Capability |
 | --- | --- | --- |
-| `list_machines` | none | List all visible existing VMs, including stopped ones, and their deadlines/snapshot status |
-| `get_machine` | `machine_id` | Inspect state, hardware, health, deadline, snapshot status and lifetime compute usage/cost |
-| `control_machine` | `machine_id`, `action` (`stop` or `resume`) | Request a normal snapshot-preserving stop or resume with **existing** size/TTL/environment |
+| `list_machines` | none | List existing VMs, including stopped machines, and their state, deadlines and snapshot availability |
+| `get_machine` | `machine_id` | Inspect hardware, health, snapshot status and lifetime compute usage/cost |
+| `control_machine` | `machine_id`, `action` (`stop` or `resume`) | Request a normal snapshot-preserving stop or resume with existing size, TTL and environment |
 
-Stop and resume are asynchronous. The response says whether Boat accepted the operation. Call `get_machine` afterward to observe when it is finished. A stopped VM has no running Zodex tunnel until resumed.
+Stop and resume are asynchronous; call `get_machine` afterward to verify completion. Stopping interrupts running workloads; resuming can incur compute charges. The server cannot create, delete, fork, resize or force-stop machines, change TTL, run commands, retrieve files, or proxy arbitrary API requests.
 
-The API deliberately cannot create/delete/fork/resize machines, force-stop, change TTL, issue arbitrary Boat API requests, run commands, retrieve files, or handle credentials.
+## Quickstart
 
-## API key permissions
+Prerequisites: a Boat account, a scoped Boat API key, a deployed Keymaster issuer with an enrolled owner, and a Vercel account for the supported deployment path.
 
-Create a **scoped Boat API key** granting precisely:
+1. Create a Boat API key with only `sandbox.read`, `sandbox.stop` and `sandbox.resume`. Restrict it to specific machines if possible.
+2. Deploy your own [Keymaster](https://github.com/amxv/keymaster) authorization server. Register the exact HTTPS MCP URL in its `KEYMASTER_RESOURCES_JSON` (keep existing entries):
 
-- `sandbox.read`
-- `sandbox.stop`
-- `sandbox.resume`
+   ```json
+   [{"resource":"https://mcp.example.com/mcp","name":"Boat Remote MCP","scopes":["mcp"]}]
+   ```
 
-Leave all other checkboxes off. Account keys can see the active Boat wallet; an optional restriction to specific sandbox IDs limits visibility and actions to those machines. Tokens expire based on their configured TTL and need rotation. Store the key in Vercel as `BOAT_API_KEY`, never in source or GitHub secrets.
+3. Clone or fork this repository and create a Vercel project with root directory `.` and framework preset **Other**. Configure the following production environment variables:
 
-## Connection security
+   | Variable | Example / purpose |
+   | --- | --- |
+   | `BOAT_API_KEY` | Your scoped Boat API key (secret) |
+   | `KEYMASTER_ISSUER` | `https://auth.example.com` (HTTPS origin, no trailing slash) |
+   | `MCP_RESOURCE_URL` | `https://mcp.example.com/mcp` (exact public endpoint) |
+   | `KEYMASTER_OWNER_SUBJECT` | The same stable owner identifier configured in Keymaster |
 
-The MCP endpoint is `https://<your-vercel-domain>/mcp` with **OAuth** selected in ChatGPT's custom MCP setup (in Claude, a custom connector with empty client ID and secret). Clients sign in through your **keymaster** authorization server and send a one-hour access token for this URL on every request.
+4. Deploy with `vercel --prod` from the repository root. Verify the unauthenticated endpoint returns a `401` OAuth challenge before connecting a client:
 
-- `BOAT_API_KEY` is sent as a bearer token **only from Vercel to Boat**.
-- `KEYMASTER_ISSUER`, `MCP_RESOURCE_URL` and `KEYMASTER_OWNER_SUBJECT` are non-secret settings that tell the server which keymaster tokens to accept. Add the MCP URL to keymaster's `KEYMASTER_RESOURCES_JSON`.
+   ```bash
+   curl -i https://mcp.example.com/mcp
+   keymaster doctor https://mcp.example.com/mcp --issuer https://auth.example.com
+   ```
 
-Never put the real Boat token in the URL or repository. The handler answers unauthenticated requests with a `401` OAuth challenge and fails closed when the Boat key or keymaster settings are absent; it never logs tokens. `pkg/keymaster` is generated by keymaster's `scripts/sync-resource.sh`.
+5. Add the `/mcp` URL to a compatible MCP client (such as ChatGPT or Claude) using OAuth, then sign in to your own Keymaster instance. Do not append secrets to the URL.
+
+See the [deployment guide](docs/src/content/docs/deployment.md) and [architecture](docs/src/content/docs/architecture.md) for details.
+
+## Security model
+
+The MCP endpoint verifies Keymaster-issued access tokens against the configured issuer, exact audience, owner subject, signature, expiry and required `mcp` scope. Missing configuration fails closed. Boat credentials remain server-side and are not passed to MCP clients. Desktop access URL fields are excluded from tool responses. This is a single-owner integration, not a multi-tenant authorization service; every accepted client can use the permissions of the configured Boat key.
+
+Keep credentials out of Git, client configuration and logs. Rotate scoped keys before expiration. See [SECURITY.md](SECURITY.md) for reporting and deployment guidance.
 
 ## Development
 
-Requirements: Go 1.26+, official Go MCP SDK.
+Requires Go 1.26+. The official Go MCP SDK provides the transport and tool schemas.
 
 ```bash
-make check
+make check  # Go tests and vet
 ```
 
-Tests exercise the stateless MCP JSON-RPC handshake, exact tool list, scope enforcement, error redaction, pagination, usage results, stop/resume payload restrictions, and API authentication with a fake Boat server.
+Tests use a mock Boat API and test OAuth issuer; no real machines or credentials are needed. The reusable handler is `pkg/server.Handler()`, exposed as a single Go Function in `api/mcp.go`. The vendored Keymaster resource verifier in `pkg/keymaster` is generated from the upstream project; see its [integration guide](https://github.com/amxv/keymaster/blob/main/docs/src/content/docs/protect-a-server.md).
 
-## Deployment
+The optional Astro/ZueDocs documentation site is independent of the API:
 
-The root `api/mcp.go` file is the only Vercel Go Function. Configure:
+```bash
+make docs-install
+make docs-check
+make docs-build
+make docs-dev
+```
 
-1. New Vercel project with Root Directory `.` and Framework Preset **Other**.
-2. Production environment variables `BOAT_API_KEY`, `KEYMASTER_ISSUER`, `MCP_RESOURCE_URL` and `KEYMASTER_OWNER_SUBJECT`.
-3. Production deploy with `vercel --prod --yes`.
-4. Connect ChatGPT's custom MCP server to the production `/mcp` endpoint with **OAuth**, and approve it on keymaster.
-
-The project does not need the local Boat CLI after deployment. It calls Boat's HTTP API directly.
-
-## Optional docs
-
-The upstream Go MCP template's Astro/ZueDocs source remains under `docs/`, but **the docs site is not deployed**. You can configure a separate docs project later.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
 
 ## License
 
-Apache-2.0 (inherited from [go-mcp-template](https://github.com/amxv/go-mcp-template)).
+Apache-2.0. Built from [go-mcp-template](https://github.com/amxv/go-mcp-template). See [LICENSE](LICENSE).

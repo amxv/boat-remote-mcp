@@ -1,41 +1,32 @@
 ---
 title: Quickstart
-description: Clone the Go MCP template, run its sample tools, and deploy it to Vercel.
+description: Connect your own Boat account to an OAuth-protected MCP server.
 order: 1
 category: Start
-summary: Template setup, sample tools, credentials, and local checks.
+summary: Scoped Boat credentials, Keymaster registration, deployment and first tool calls.
 ---
 
-## Create and clone
+## Prerequisites
 
-Create a private repository using [Go MCP Template](https://github.com/amxv/go-mcp-template/generate), then clone it. Update the Go module path in `go.mod` and the import in `api/mcp.go`.
+- A Boat account with existing machines.
+- A scoped Boat API key granting only `sandbox.read`, `sandbox.stop` and `sandbox.resume`. Restrict machine IDs if possible.
+- Your own [Keymaster](https://github.com/amxv/keymaster) issuer, with owner enrollment complete.
+- A Vercel account and CLI for deployment. Go 1.26+ is required for local checks.
 
-Run the backend checks:
+## Deploy and connect
 
-```bash
-make check
-```
+Clone or fork [Boat Remote MCP](https://github.com/amxv/boat-remote-mcp). Run `make check` to test locally without any real Boat credentials.
 
-The server uses the official Go MCP SDK. The implementation lives in `pkg/server/tools.go` and exposes **two runnable tools**:
+Choose an HTTPS endpoint, for example `https://mcp.example.com/mcp`. Follow the [deployment guide](/docs/deployment) to register it with Keymaster, configure the server, and deploy to Vercel.
 
-- `echo_text`: `{ "text": "hello" }` returns text `hello`.
-- `add_numbers`: `{ "a": 2, "b": 3 }` returns `{ "sum": 5 }` as structured MCP output.
+In an OAuth-capable MCP client, add the endpoint URL and authorize it through Keymaster. Do not put a key in the URL.
 
-## Production endpoint
+## Available tools
 
-Deploy the repository root to Vercel, selecting **Other** as the framework. Configure `KEYMASTER_ISSUER`, `MCP_RESOURCE_URL` and `KEYMASTER_OWNER_SUBJECT` so the server accepts tokens from your keymaster:
+| Tool | Example arguments | Result |
+| --- | --- | --- |
+| `list_machines` | `{}` | Existing machines, including stopped machines |
+| `get_machine` | `{"machine_id":"bx_23456789"}` | Machine details and lifetime usage |
+| `control_machine` | `{"machine_id":"bx_23456789","action":"resume"}` | Whether Boat accepted the lifecycle request |
 
-```text
-https://your-domain.example/mcp
-```
-
-This is a **stateless Streamable HTTP** MCP server. You don't need a session database. The server denies all requests if the keymaster settings are missing. Connect clients with OAuth; the URL contains no secret.
-
-## Local documentation
-
-```bash
-make docs-install
-make docs-dev
-```
-
-The bundled ZueDocs site lives entirely under `docs/` and can be deployed as a second Vercel project.
+The example machine ID is synthetic. Use `list_machines` to discover your actual machines. Only request stop or resume for a machine you intend to control. These operations are asynchronous; use `get_machine` to check completion. Stop interrupts workloads and resume can incur charges.

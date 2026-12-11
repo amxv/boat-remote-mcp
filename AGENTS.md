@@ -1,6 +1,6 @@
 # Boat Remote MCP implementation notes
 
-- This is a **private, Vercel-hosted, API-only Go MCP service** created from `go-mcp-template`. Do not deploy the docs project by default; retain the optional `docs/` tree.
+- This is a self-hostable, Vercel-targeted Go MCP service created from `go-mcp-template`. Do not deploy the docs project by default; retain the optional `docs/` tree.
 - Use the official Go MCP SDK and stateless Streamable HTTP; one Go Function at `api/mcp.go` must import the public `pkg/server` package, never `internal/`.
 - **Exactly three tools:** `list_machines`, `get_machine`, `control_machine`. Never add arbitrary API/exec/delete/create/fork/resize/TTL/force-stop capabilities without specific user approval.
 - Boat key must have only `sandbox.read`, `sandbox.stop`, `sandbox.resume`; still constrain handlers so only the GET list/info/usage and POST normal stop/resume routes are possible.

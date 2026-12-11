@@ -1,40 +1,48 @@
 ---
 title: Architecture
-description: Understand the Go Function, auth middleware, stateless MCP transport and sample tools.
+description: Understand OAuth validation, the stateless MCP transport and the narrow Boat API boundary.
 order: 2
 category: Design
-summary: What to change when implementing a new MCP service.
+summary: Request flow, access control, tool capabilities and implementation structure.
 ---
 
 ## Request flow
 
 ```text
-ChatGPT or another MCP client
-       │
-       ▼ POST /mcp  (Authorization: Bearer <keymaster token>)
-Vercel Go Function        api/mcp.go
-       │
-       ▼
-Authentication + HTTP    pkg/server/server.go
-       │
-       ▼
-Stateless MCP server     pkg/server/tools.go
-       ├─ echo_text
-       └─ add_numbers
+MCP client
+  |  Authorization: Bearer <Keymaster access token>
+  v
+api/mcp.go                 Vercel Go Function
+  |
+  v
+pkg/server/server.go       Authentication + HTTP
+  |-- pkg/keymaster        Verify JWT using issuer JWKS
+  v
+pkg/server/tools.go        Stateless MCP tool handlers
+  |-- list_machines
+  |-- get_machine
+  |-- control_machine
+  v
+pkg/server/boat.go         Fixed Boat API routes
+  |  Authorization: Bearer <Boat API key>
+  v
+Boat API
 ```
 
-The code uses the official `github.com/modelcontextprotocol/go-sdk/mcp` implementation. Streamable HTTP is **stateless** with JSON responses, so any Vercel function instance can handle any request.
+The official Go MCP SDK handles Streamable HTTP in stateless mode with JSON responses. The fixed tool list does not advertise list-change subscriptions. No session database is required in this server.
 
-Requests need a keymaster access token whose audience is `MCP_RESOURCE_URL` and whose subject is `KEYMASTER_OWNER_SUBJECT`, verified offline against the issuer's published keys. Missing configuration returns HTTP 503; an absent or invalid token returns HTTP 401 with a `WWW-Authenticate` challenge pointing at `/.well-known/oauth-protected-resource/mcp`. Responses include no-store and no-referrer headers.
+## OAuth boundary
 
-## Adding a tool
+The server accepts Keymaster ES256 access tokens only for the configured issuer, exact resource audience, owner subject and required `mcp` scope. Token lifetime is limited to one hour. Public signing keys are fetched from the configured issuer and cached; the verifier refuses private network destinations and redirects. The protected resource metadata routes are public by design. Unauthenticated MCP requests receive a `401` challenge; missing configuration returns `503`.
 
-In `pkg/server/tools.go`, use `mcp.AddTool` with a typed Go struct for input. The Go SDK generates a JSON Schema from the struct and validates arguments before calling your handler.
+This is a single-owner service. OAuth clients authorized for this resource share the configured Boat key's permissions. The verifier is generated from [Keymaster](https://github.com/amxv/keymaster), not an OAuth authorization server of its own.
 
-`echo_text` demonstrates returning `mcp.TextContent`; `add_numbers` demonstrates returning a typed Go value that becomes `structuredContent` automatically.
+## Boat API boundary
 
-**Important for Vercel:** Go Functions compile under a generated handler package. Import application code from a public Go package such as `pkg/server`, not directly from a Go `internal/` package. The generated handler can't satisfy Go's internal-import restriction, even though a local Go build can.
+Only list, detail, usage, normal stop and resume routes are implemented. Machine IDs are validated; lifecycle actions are restricted to stop or resume. Stop does not request force mode. Resume sends an empty object to preserve existing settings. The response selects explicit machine fields rather than returning complete upstream objects, excluding desktop URL fields.
 
-## Boundaries
+Lifecycle requests change external machine state; a successful response means the operation was accepted, not that it finished. Tool annotations are client metadata, not permissions. The Boat API key is the upstream permission boundary; keep it scoped to the required actions and machines.
 
-Keep the entrypoint small, authentication separate, and real application logic in small Go packages. Don't expose new tools until they are implemented and covered by tests. Neither Redis nor CLI release machinery is necessary for the basic MCP transport.
+## Source layout
+
+`api/mcp.go` is the Vercel entrypoint. `pkg/server` is importable for other Go HTTP integrations. `pkg/keymaster` contains the generated verifier. Tests use a mock upstream and a test issuer. The optional `docs/` app is independent of API credentials.

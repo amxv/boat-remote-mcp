@@ -1,18 +1,18 @@
 ---
 title: Documentation site
-description: Customize the bundled Astro/ZueDocs app for your new MCP project.
+description: Build or host the optional Astro/ZueDocs documentation for Boat Remote MCP.
 order: 4
 category: Operations
-summary: Docs navigation, Markdown content, and site deployment.
+summary: Local preview, Markdown content and isolated static deployment.
 ---
 
-The ZueDocs application is self-contained in `docs/`. It can be built or deployed without installing or publishing a CLI.
+The documentation app is independent of the API and lives in `docs/`.
 
 ```bash
 make docs-install
 make docs-dev
 ```
 
-Write articles in `docs/src/content/docs/`, update branding/navigation in `docs/src/data/docs.ts`, and customize the landing page in `docs/src/pages/index.astro`. Run `make docs-check` then `make docs-build` **sequentially** before merging changes.
+Articles are under `docs/src/content/docs/`. Navigation and branding are in `docs/src/data/docs.ts`. Run `make docs-check` and then `make docs-build` sequentially before submitting changes.
 
-Create a separate Vercel project with Root Directory `docs` to serve the static site. Keep the MCP API key only in the API project, never in documentation build variables.
+To host the static output, use a separate Vercel project with root directory `docs` and framework preset **Astro**, or deploy the generated `docs/dist/` directory to a static host. The docs configuration disables automatic Git deployments; deploy explicitly if desired. Do not share API credentials with this project.

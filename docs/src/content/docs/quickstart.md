@@ -3,7 +3,7 @@ title: Quickstart
 description: Connect your own Boat account to an OAuth-protected MCP server.
 order: 1
 category: Start
-summary: Scoped Boat credentials, Keymaster registration, deployment and first tool calls.
+summary: Scoped Boat credentials, Keymaster sign-in, deployment and first tool calls.
 ---
 
 ## Prerequisites
@@ -17,7 +17,7 @@ summary: Scoped Boat credentials, Keymaster registration, deployment and first t
 
 Clone or fork [Boat Remote MCP](https://github.com/amxv/boat-remote-mcp). Run `make check` to test locally without any real Boat credentials.
 
-Choose an HTTPS endpoint, for example `https://mcp.example.com/mcp`. Follow the [deployment guide](/docs/deployment) to register it with Keymaster, configure the server, and deploy to Vercel.
+Choose an HTTPS endpoint, for example `https://mcp.example.com/mcp`. Follow the [deployment guide](/docs/deployment) to configure the server and deploy to Vercel. Nothing is registered in Keymaster: you approve the server the first time a client connects.
 
 In an OAuth-capable MCP client, add the endpoint URL and authorize it through Keymaster. Do not put a key in the URL.
 

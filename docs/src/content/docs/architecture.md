@@ -16,7 +16,7 @@ api/mcp.go                 Vercel Go Function
   |
   v
 pkg/server/server.go       Authentication + HTTP
-  |-- pkg/keymaster        Verify JWT using issuer JWKS
+  |-- keymaster/resource   Verify JWT using issuer JWKS (Go module)
   v
 pkg/server/tools.go        Stateless MCP tool handlers
   |-- list_machines
@@ -45,4 +45,4 @@ Lifecycle requests change external machine state; a successful response means th
 
 ## Source layout
 
-`api/mcp.go` is the Vercel entrypoint. `pkg/server` is importable for other Go HTTP integrations. `pkg/keymaster` contains the generated verifier. Tests use a mock upstream and a test issuer. The optional `docs/` app is independent of API credentials.
+`api/mcp.go` is the Vercel entrypoint. `pkg/server` is importable for other Go HTTP integrations. Token verification comes from the `github.com/amxv/keymaster/resource` module. Tests use a mock upstream and a test issuer. The optional `docs/` app is independent of API credentials.

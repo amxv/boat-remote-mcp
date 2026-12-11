@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/amxv/boat-remote-mcp/pkg/keymaster"
+	keymaster "github.com/amxv/keymaster/resource"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 

@@ -3,22 +3,14 @@ title: Deployment
 description: Deploy Boat Remote MCP to Vercel and configure your own Keymaster issuer.
 order: 3
 category: Operations
-summary: OAuth registration, scoped Boat credentials, validation and optional documentation hosting.
+summary: Keymaster sign-in, scoped Boat credentials, validation and optional documentation hosting.
 ---
 
 ## 1. Set up Keymaster
 
-[Keymaster](https://github.com/amxv/keymaster) is a separate, self-hosted OAuth authorization server. Follow its [setup guide](https://github.com/amxv/keymaster/blob/main/docs/src/content/docs/setup.md) to configure the issuer, storage, signing key and owner passkey. You do not need its signing key or Redis credentials in Boat Remote MCP.
+[Keymaster](https://github.com/amxv/keymaster) is a separate, self-hosted OAuth authorization server. Follow its [setup guide](https://keymaster.ashray.xyz/docs/setup) to configure the issuer, storage, signing key and owner passkey. You do not need its signing key or Redis credentials in Boat Remote MCP.
 
-Choose the final MCP endpoint and add it to Keymaster's `KEYMASTER_RESOURCES_JSON`, preserving any existing resources:
-
-```json
-[
-  {"resource":"https://mcp.example.com/mcp","name":"Boat Remote MCP","scopes":["mcp"]}
-]
-```
-
-Redeploy Keymaster to apply the registration. The resource URL must match the MCP client URL exactly.
+There is nothing to register in Keymaster and no Keymaster redeploy. The first time a client connects to this server, Keymaster's consent page marks it **New server** and shows its exact URL; approving adds it. Choose the final MCP endpoint before connecting: `MCP_RESOURCE_URL` must match the URL you give clients exactly.
 
 ## 2. Configure the MCP project
 
@@ -44,9 +36,11 @@ curl -i https://mcp.example.com/mcp
 keymaster doctor https://mcp.example.com/mcp --issuer https://auth.example.com
 ```
 
+Install doctor with `go install github.com/amxv/keymaster/cmd/keymaster@latest`.
+
 The first command should return HTTP 401 with a `WWW-Authenticate` OAuth challenge. Doctor checks discovery, token rejection and issuer compatibility. An HTTP 503 indicates missing or invalid server configuration.
 
-Add the exact endpoint in your MCP client's OAuth connector setup and approve the connection through Keymaster. Start with `list_machines`; avoid live lifecycle calls as smoke tests. For a non-Vercel Go host, mount `pkg/server.Handler()` at `/mcp` and both `/.well-known/oauth-protected-resource` and `/.well-known/oauth-protected-resource/mcp`, and supply HTTPS and the same environment configuration yourself.
+Add the exact endpoint in your MCP client's OAuth connector setup and approve the connection through Keymaster (the first approval also adds the server). Start with `list_machines`; avoid live lifecycle calls as smoke tests. For a non-Vercel Go host, mount `pkg/server.Handler()` at `/mcp` and both `/.well-known/oauth-protected-resource` and `/.well-known/oauth-protected-resource/mcp`, and supply HTTPS and the same environment configuration yourself.
 
 ## Optional docs site
 

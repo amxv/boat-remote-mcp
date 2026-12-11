@@ -13,6 +13,6 @@ make check
 
 For documentation changes, use Bun and run `make docs-install`, `make docs-check` and `make docs-build` in that order.
 
-Use mock Boat responses and test issuers; never invoke real stop/resume operations in tests. Use synthetic hostnames, machine IDs, names and credentials in examples. Do not edit generated `pkg/keymaster` files manually; regenerate them using the upstream Keymaster sync script.
+Use mock Boat responses and test issuers; never invoke real stop/resume operations in tests. Use synthetic hostnames, machine IDs, names and credentials in examples. Token verification comes from the `github.com/amxv/keymaster/resource` module; update it with `go get github.com/amxv/keymaster@latest`.
 
 Keep the API and documentation deployments separate. The docs project requires no credentials. Report security issues privately as described in [SECURITY.md](SECURITY.md).

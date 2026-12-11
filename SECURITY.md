@@ -8,7 +8,7 @@ Include the affected revision, impact, reproduction steps using synthetic data, 
 
 ## Deployment responsibilities
 
-- Use your own trusted Keymaster issuer, exact HTTPS resource URL, and matching owner subject. This server is single-owner; it does not isolate multiple users or tenants.
+- Use your own trusted Keymaster (`KEYMASTER_URL`) and the exact HTTPS resource URL. This server is single-owner; it does not isolate multiple users or tenants.
 - Use a Boat key restricted to `sandbox.read`, `sandbox.stop`, and `sandbox.resume`; narrow machine access when supported. Never grant arbitrary API, create, delete or force-stop permissions.
 - Keep Boat keys, Keymaster signing keys, and access tokens out of source, URLs, logs and documentation. Rotate credentials if exposure is suspected.
 - Stop and resume change machine state and can interrupt work or incur charges. Require appropriate client-side approval; tool annotations are not an authorization boundary.

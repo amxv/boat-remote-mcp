@@ -26,15 +26,14 @@ Prerequisites: a Boat account, a scoped Boat API key, a deployed Keymaster issue
    | Variable | Example / purpose |
    | --- | --- |
    | `BOAT_API_KEY` | Your scoped Boat API key (secret) |
-   | `KEYMASTER_ISSUER` | `https://auth.example.com` (HTTPS origin, no trailing slash) |
+   | `KEYMASTER_URL` | `https://auth.example.com` (HTTPS origin, no trailing slash) |
    | `MCP_RESOURCE_URL` | `https://mcp.example.com/mcp` (exact public endpoint) |
-   | `KEYMASTER_OWNER_SUBJECT` | The same stable owner identifier configured in Keymaster |
 
 4. Deploy with `vercel --prod` from the repository root. Verify the unauthenticated endpoint returns a `401` OAuth challenge before connecting a client:
 
    ```bash
    curl -i https://mcp.example.com/mcp
-   keymaster doctor https://mcp.example.com/mcp --issuer https://auth.example.com
+   keymaster doctor https://mcp.example.com/mcp --keymaster https://auth.example.com
    ```
 
    Install doctor with `go install github.com/amxv/keymaster/cmd/keymaster@latest`.
@@ -45,7 +44,7 @@ See the [deployment guide](docs/src/content/docs/deployment.md) and [architectur
 
 ## Security model
 
-The MCP endpoint verifies Keymaster-issued access tokens against the configured issuer, exact audience, owner subject, signature, expiry and required `mcp` scope. Missing configuration fails closed. Boat credentials remain server-side and are not passed to MCP clients. Desktop access URL fields are excluded from tool responses. This is a single-owner integration, not a multi-tenant authorization service; every accepted client can use the permissions of the configured Boat key.
+The MCP endpoint verifies Keymaster-issued access tokens against the configured keymaster, exact audience, signature, expiry and required `mcp` scope. Missing configuration fails closed. Boat credentials remain server-side and are not passed to MCP clients. Desktop access URL fields are excluded from tool responses. This is a single-owner integration, not a multi-tenant authorization service; every accepted client can use the permissions of the configured Boat key.
 
 Keep credentials out of Git, client configuration and logs. Rotate scoped keys before expiration. See [SECURITY.md](SECURITY.md) for reporting and deployment guidance.
 

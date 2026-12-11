@@ -21,9 +21,8 @@ Set these production environment variables:
 | Variable | Value |
 | --- | --- |
 | `BOAT_API_KEY` | Secret Boat key with only `sandbox.read`, `sandbox.stop`, `sandbox.resume`; restrict machine access if possible |
-| `KEYMASTER_ISSUER` | Your issuer origin, e.g. `https://auth.example.com` (no path or trailing slash) |
+| `KEYMASTER_URL` | Your keymaster, e.g. `https://auth.example.com` (no path or trailing slash) |
 | `MCP_RESOURCE_URL` | Exact public HTTPS MCP URL, e.g. `https://mcp.example.com/mcp` |
-| `KEYMASTER_OWNER_SUBJECT` | The same stable subject configured in Keymaster |
 
 Store the Boat key as a sensitive environment variable. The other settings are not credentials. Never include tokens in a URL or commit them to Git. Rotate expiring Boat keys as required.
 
@@ -33,7 +32,7 @@ Configure your domain in Vercel and deploy with `vercel --prod` from the reposit
 
 ```bash
 curl -i https://mcp.example.com/mcp
-keymaster doctor https://mcp.example.com/mcp --issuer https://auth.example.com
+keymaster doctor https://mcp.example.com/mcp --keymaster https://auth.example.com
 ```
 
 Install doctor with `go install github.com/amxv/keymaster/cmd/keymaster@latest`.

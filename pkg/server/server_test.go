@@ -48,9 +48,8 @@ func fakeBoat(t *testing.T, serve http.HandlerFunc) (http.Handler, *httptest.Ser
 }
 
 func TestHandlerFailsClosed(t *testing.T) {
-	t.Setenv("KEYMASTER_ISSUER", "")
+	t.Setenv("KEYMASTER_URL", "")
 	t.Setenv("MCP_RESOURCE_URL", testResource)
-	t.Setenv("KEYMASTER_OWNER_SUBJECT", "owner")
 	t.Setenv("BOAT_API_KEY", "anything")
 	w := httptest.NewRecorder()
 	Handler().ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/mcp", nil))

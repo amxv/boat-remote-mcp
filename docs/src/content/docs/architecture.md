@@ -33,7 +33,7 @@ The official Go MCP SDK handles Streamable HTTP in stateless mode with JSON resp
 
 ## OAuth boundary
 
-The server accepts Keymaster ES256 access tokens only for the configured issuer, exact resource audience, owner subject and required `mcp` scope. Token lifetime is limited to one hour. Public signing keys are fetched from the configured issuer and cached; the verifier refuses private network destinations and redirects. The protected resource metadata routes are public by design. Unauthenticated MCP requests receive a `401` challenge; missing configuration returns `503`.
+The server accepts Keymaster ES256 access tokens only for the configured keymaster, exact resource audience and required `mcp` scope. Token lifetime is limited to one hour. Public signing keys are fetched from the configured issuer and cached; the verifier refuses private network destinations and redirects. The protected resource metadata routes are public by design. Unauthenticated MCP requests receive a `401` challenge; missing configuration returns `503`.
 
 This is a single-owner service. OAuth clients authorized for this resource share the configured Boat key's permissions. The verifier is generated from [Keymaster](https://github.com/amxv/keymaster), not an OAuth authorization server of its own.
 
